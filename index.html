@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thermodynamics Interactive Study Guide — Chapters 1 &amp; 2</title>
+
+  <!-- Fonts: Inter for crisp English + Cairo for light Egyptian Arabic notes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            ar: ['Cairo', 'Inter', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      scroll-behavior: smooth;
+    }
+    .ar-note {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+    .ar-inline {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    .math-eq {
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-size: 1.03em;
+      letter-spacing: 0.01em;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.2rem;
+      font-size: 0.92em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 0.25rem 0.08rem;
+    }
+    .frac > span:last-child {
+      padding: 0.08rem 0.25rem 0;
+    }
+    .highlight-pulse {
+      animation: pulseGlow 1.5s ease-in-out 2;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+      50% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0.35); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow">
+          &Delta;G
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Thermodynamics Study Guide <span class="text-indigo-600 dark:text-indigo-400 font-bold text-sm sm:text-base">(Ch. 1 &amp; Ch. 2)</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Interactive Solutions &amp; Step-by-Step Proofs • <span class="ar-inline">شرح إنجليزي مع تريكات عربي خفيفة</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="hideAllBtn" type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          Hide All Answers
+        </button>
+        <button id="revealAllBtn" type="button"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition cursor-pointer">
+          Show All Answers
+        </button>
+        <button id="themeToggleBtn" type="button" aria-label="Toggle Light/Dark Theme"
+          class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-8">
+
+    <!-- Smart Command Bar & Section Filter -->
+    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+            Smart Reveal Command &amp; Filter <span class="ar-inline text-xs sm:text-sm font-bold text-indigo-600 dark:text-indigo-400">(اكتب أو اختر المطلوب إظهاره)</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            All answers stay hidden until requested. Type or click a chip like <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">Show Work / أظهر إجابة الورك</code> or <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs">Show ΔH / أظهر إجابة الدلتا H</code>.
+          </p>
+        </div>
+
+        <!-- Quick Command Chips -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-quick-cmd="Show Work / أظهر إجابة الورك"
+            class="quick-cmd-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition cursor-pointer">
+            Show Work / <span class="ar-inline">أظهر إجابة الورك</span>
+          </button>
+          <button type="button" data-quick-cmd="Show ΔH / أظهر إجابة الدلتا H"
+            class="quick-cmd-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition cursor-pointer">
+            Show &Delta;H / <span class="ar-inline">أظهر إجابة الدلتا H</span>
+          </button>
+          <button type="button" data-quick-cmd="Show ΔU / أظهر إجابة الدلتا U"
+            class="quick-cmd-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition cursor-pointer">
+            Show &Delta;U / <span class="ar-inline">الدلتا U</span>
+          </button>
+          <button type="button" data-quick-cmd="Show ΔS / أظهر إجابة الدلتا S"
+            class="quick-cmd-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition cursor-pointer">
+            Show &Delta;S / <span class="ar-inline">الدلتا S</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Command / Search Input -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <input id="commandInput" type="text"
+          placeholder="Type e.g. Show Work, أظهر إجابة الورك, Show ΔH, Carnot, Hess, Naphthalene, NH3..."
+          class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" />
+        <button id="runCommandBtn" type="button"
+          class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+          Reveal Matching Answers
+        </button>
+        <button id="clearSearchBtn" type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition cursor-pointer">
+          Reset
+        </button>
+      </div>
+
+      <div id="commandFeedback" class="hidden text-xs sm:text-sm px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800"></div>
+
+      <!-- Section Tabs -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">Filter Section:</span>
+        <button type="button" data-filter="all"
+          class="filter-btn active-filter px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition cursor-pointer">
+          All Sections (29 Problems)
+        </button>
+        <button type="button" data-filter="ch1-first-law"
+          class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+          Chapter 1 — First Law (<span class="ar-inline">شابتر 1 فيرست لو</span>)
+        </button>
+        <button type="button" data-filter="ch2-second-law"
+          class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+          Chapter 2 — Second Law (<span class="ar-inline">شابتر 2 سكند لو</span>)
+        </button>
+        <button type="button" data-filter="ch2-third-law"
+          class="filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+          Chapter 2 — Third Law (<span class="ar-inline">شابتر 2 ثيرد لو</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- Dynamic Sections Container -->
+    <div id="sectionsContainer" class="space-y-12"></div>
+
+  </main>
+
+  <footer class="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto px-4">
+      Thermodynamics Chapters 1 &amp; 2 Complete Interactive Problem Bank • Click any button to reveal the answer, derivation, and <span class="ar-inline font-semibold">ليه اتحلت كده</span>.
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * Complete Thermodynamics Problem Bank (Pages 1–19 of the PDF):
+     * - Chapter 1 — First Law: 7 Worked Examples (pp. 1–9) + all 9 End-of-Chapter 1.7 Problems (pp. 10–11)
+     * - Chapter 2 — Second Law: Worked Examples (pp. 12–16, 18) + End-of-Chapter 2.9 Problems (p. 19)
+     * - Chapter 2 — Third Law: Standard Molar Entropy ΔrS° using S° values (p. 17) + Reaction Entropy Predictions & Third Law Concepts (p. 19)
+     */
+    const STUDY_DATA = [
+      // =========================================================================
+      // SECTION 1: CHAPTER 1 — FIRST LAW OF THERMODYNAMICS
+      // =========================================================================
+      {
+        id: 'ch1-ex1',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Worked Example 1 (p. 1)',
+        title: 'Isothermal Expansion of an Ideal Gas (Vacuum, Constant Pressure, Reversible)',
+        problemText: `A quantity of 0.850 mole of an ideal gas initially at a pressure of 15.0 atm and 300 K is allowed to expand isothermally until its final pressure is 1.00 atm. Calculate the value of the work done if the expansion is carried out (a) against a vacuum, (b) against a constant external pressure of 1.00 atm, and (c) reversibly.`,
+        parts: [
+          {
+            key: 'work-a',
+            buttonLabel: 'Show Work (a) Vacuum & Why / أظهر إجابة الورك (أ)',
+            keywords: ['work', 'الورك', 'ورك', 'vacuum', 'فراغ', 'isothermal', '0.850'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">w = 0</span> (No work is performed).`,
+            steps: `
+              <p class="math-eq">Since the gas expands into a vacuum, the opposing external pressure is zero: <strong>P<sub>ex</sub> = 0</strong>.</p>
+              <p class="math-eq">w = &minus;P<sub>ex</sub>&Delta;V = &minus;(0)&Delta;V = <strong>0 J</strong></p>
+            `,
+            whyEn: `Expansion work requires an external opposing force/pressure (w = &minus;P<sub>ex</sub>&Delta;V). When P<sub>ex</sub> = 0, the gas pushes against nothing, so no mechanical work is done regardless of &Delta;V.`,
+            whyAr: `الشغل الميكانيكي محتاج ضغط خارجي يقاوم الغاز. هنا التمدد ضد فراغ (P<sub>ex</sub> = 0)، فالغاز بيتمدد براحته من غير مقاومة، وبالتالي الشغل بيساوي صفر.`
+          },
+          {
+            key: 'work-b',
+            buttonLabel: 'Show Work (b) Constant P & Why / أظهر إجابة الورك (ب)',
+            keywords: ['work', 'الورك', 'ورك', 'constant', '1.00 atm', 'irreversible', '0.850'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">w = &minus;19.5 L&middot;atm = &minus;1.98 &times; 10<sup>3</sup> J</span>`,
+            steps: `
+              <p class="math-eq">Using the ideal gas law V<sub>1</sub> = nRT/P<sub>1</sub> and V<sub>2</sub> = nRT/P<sub>2</sub>, with P<sub>ex</sub> = P<sub>2</sub> = 1.00 atm:</p>
+              <p class="math-eq">w = &minus;P<sub>2</sub>(V<sub>2</sub> &minus; V<sub>1</sub>) = &minus;nRTP<sub>2</sub>(1/P<sub>2</sub> &minus; 1/P<sub>1</sub>)</p>
+              <p class="math-eq">w = &minus;(0.850 mol)(0.08206 L&middot;atm&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(300 K)(1.00 atm)(1/1.00 &minus; 1/15.0) = <strong>&minus;19.5 L&middot;atm</strong></p>
+              <p class="math-eq">Convert to joules (1 L&middot;atm = 101.3 J): w = &minus;19.5 &times; 101.3 = <strong>&minus;1.98 &times; 10<sup>3</sup> J</strong></p>
+            `,
+            whyEn: `For an irreversible expansion against a constant external pressure P<sub>ex</sub>, we integrate dw = &minus;P<sub>ex</sub>dV directly to get w = &minus;P<sub>ex</sub>&Delta;V. The negative sign indicates energy leaves the system as work done on the surroundings.`,
+            whyAr: `طالما الضغط الخارجي ثابت (1.00 atm) بنعوض مباشرة في قانون w = &minus;P<sub>ex</sub>&Delta;V، والإشارة السالبة معناها إن النظام (الغاز) هو اللي بذل شغل على المحيط أثناء التمدد.`
+          },
+          {
+            key: 'work-c',
+            buttonLabel: 'Show Work (c) Reversible & Why / أظهر إجابة الورك (ج)',
+            keywords: ['work', 'الورك', 'ورك', 'reversible', 'عكسي', 'ln', '0.850'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">w = &minus;5.74 &times; 10<sup>3</sup> J</span>`,
+            steps: `
+              <p class="math-eq">In a reversible isothermal expansion, P<sub>ex</sub> = P<sub>gas</sub> = nRT/V at every instant:</p>
+              <p class="math-eq">w = &minus;&int;<sub>V<sub>1</sub></sub><sup>V<sub>2</sub></sup> (nRT/V) dV = &minus;nRT ln(V<sub>2</sub>/V<sub>1</sub>) = &minus;nRT ln(P<sub>1</sub>/P<sub>2</sub>)</p>
+              <p class="math-eq">w = &minus;(0.850 mol)(8.314 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(300 K) ln(15.0 / 1.00) = <strong>&minus;5.74 &times; 10<sup>3</sup> J</strong></p>
+            `,
+            whyEn: `In a reversible process, the external pressure decreases infinitesimally along with the gas pressure (P<sub>ex</sub> = nRT/V). Integrating gives the logarithmic formula, yielding the maximum possible work extracted from the expansion.`,
+            whyAr: `في التمدد العكسي (Reversible) الضغط الخارجي مش ثابت، ده بيقل تدريجياً مع ضغط الغاز (P<sub>ex</sub> = P<sub>gas</sub>)، فلما بنكامل بيطلع قانون اللوغاريتم (ln) وبيدينا أكبر قيمة شغل ممكنة.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-ex2',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Worked Example 2 (pp. 2–3)',
+        title: 'Bomb Calorimetry Combustion of Naphthalene (C₁₀H₈)',
+        problemText: `A 0.5122-g sample of naphthalene (C<sub>10</sub>H<sub>8</sub>) was burned in a constant-volume bomb calorimeter. Consequently, the temperature of the water in the inner jacket rose from 20.17&deg;C to 24.08&deg;C. If the effective heat capacity (C<sub>V</sub>) of the bomb calorimeter plus water is 5267.8 J K<sup>&minus;1</sup>, calculate &Delta;U and &Delta;H for the combustion of naphthalene in kJ mol<sup>&minus;1</sup>.`,
+        parts: [
+          {
+            key: 'deltaU',
+            buttonLabel: 'Show ΔU & Why / أظهر إجابة الدلتا U',
+            keywords: ['delta U', 'ΔU', 'الدلتا U', 'دلتا U', 'naphthalene', 'bomb', 'calorimeter'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">&Delta;U = &minus;5156 kJ mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Reaction: C<sub>10</sub>H<sub>8</sub>(s) + 12 O<sub>2</sub>(g) &rarr; 10 CO<sub>2</sub>(g) + 4 H<sub>2</sub>O(l)</p>
+              <p class="math-eq">&Delta;T = 24.08&deg;C &minus; 20.17&deg;C = 3.91 K</p>
+              <p class="math-eq">Heat evolved: q<sub>cal</sub> = C<sub>V</sub>&Delta;T = (5267.8 J&middot;K<sup>&minus;1</sup>)(3.91 K) = 20,597 J = 20.60 kJ</p>
+              <p class="math-eq">Molar mass of C<sub>10</sub>H<sub>8</sub> = 128.2 g mol<sup>&minus;1</sup>:</p>
+              <p class="math-eq">q<sub>V</sub> = &Delta;U = &minus;<span class="frac"><span>(20.60 kJ)(128.2 g mol<sup>&minus;1</sup>)</span><span>0.5122 g</span></span> = <strong>&minus;5156 kJ mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `A bomb calorimeter operates at constant volume (&Delta;V = 0), so PV-work is zero (w = 0). By the First Law (&Delta;U = q + w), the heat measured at constant volume equals &Delta;U directly (q<sub>V</sub> = &Delta;U).`,
+            whyAr: `مسعر القنبلة (Bomb Calorimeter) شغال عند حجم ثابت (&Delta;V = 0)، فمفيش شغل (w = 0)، وبالتالي كمية الحرارة المقاسة q<sub>V</sub> بتساوي التغير في الطاقة الداخلية &Delta;U مباشرة.`
+          },
+          {
+            key: 'deltaH',
+            buttonLabel: 'Show ΔH & Why / أظهر إجابة الدلتا H',
+            keywords: ['delta H', 'ΔH', 'الدلتا H', 'دلتا H', 'naphthalene', 'enthalpy'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">&Delta;H = &minus;5161 kJ mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Change in moles of gas: &Delta;n<sub>g</sub> = n<sub>products(g)</sub> &minus; n<sub>reactants(g)</sub> = 10 &minus; 12 = &minus;2 mol</p>
+              <p class="math-eq">Initial temperature: T = 20.17 + 273.15 = 293.32 K</p>
+              <p class="math-eq">&Delta;H = &Delta;U + RT&Delta;n<sub>g</sub> = &minus;5156 kJ mol<sup>&minus;1</sup> + <span class="frac"><span>(8.314 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(293.32 K)(&minus;2)</span><span>1000 J/kJ</span></span> = <strong>&minus;5161 kJ mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `By definition H = U + PV, so &Delta;H = &Delta;U + &Delta;(PV). Neglecting the volume of solids/liquids and assuming ideal gas behavior, &Delta;(PV) = &Delta;(n<sub>g</sub>RT) = RT&Delta;n<sub>g</sub>.`,
+            whyAr: `عشان نحول من &Delta;U لـ &Delta;H في تفاعل فيه غازات بنستخدم &Delta;H = &Delta;U + RT&Delta;n<sub>g</sub>، وبنحسب &Delta;n<sub>g</sub> للغازات فقط (10 مول نواتج ناقص 12 مول متفاعلات = &minus;2).`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-ex3',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Worked Example 3 (pp. 4–5)',
+        title: 'Comparing ΔH − ΔU for Ice Melting vs. Water Boiling',
+        problemText: `Compare the difference between &Delta;H and &Delta;U for the following physical changes: (a) 1 mol ice &rarr; 1 mol water at 273 K and 1 atm and (b) 1 mol water &rarr; 1 mol steam at 373 K and 1 atm. The molar volumes of ice and water at 273 K are 0.0196 L mol<sup>&minus;1</sup> and 0.0180 L mol<sup>&minus;1</sup>, respectively, and the molar volumes of water and steam at 373 K are 0.0188 L mol<sup>&minus;1</sup> and 30.61 L mol<sup>&minus;1</sup>, respectively.`,
+        parts: [
+          {
+            key: 'deltaH-deltaU-diff',
+            buttonLabel: 'Show ΔH − ΔU (a & b) & Why / أظهر إجابة الدلتا H ناقص الدلتا U',
+            keywords: ['delta H', 'ΔH', 'delta U', 'ΔU', 'الدلتا H', 'الدلتا U', 'ice', 'steam', 'melting', 'boiling'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">(a) Melting: &Delta;H &minus; &Delta;U = &minus;0.16 J mol<sup>&minus;1</sup> &nbsp;|&nbsp; (b) Boiling: &Delta;H &minus; &Delta;U = +3100 J mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">At constant pressure P: &Delta;H = &Delta;U + P&Delta;V &rArr; <strong>&Delta;H &minus; &Delta;U = P&Delta;V</strong></p>
+              <p class="math-eq"><strong>(a) Ice &rarr; Water:</strong> &Delta;V = 0.0180 &minus; 0.0196 = &minus;0.0016 L mol<sup>&minus;1</sup></p>
+              <p class="math-eq">P&Delta;V = (1 atm)(&minus;0.0016 L mol<sup>&minus;1</sup>)(101.3 J / L&middot;atm) = <strong>&minus;0.16 J mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq"><strong>(b) Water &rarr; Steam:</strong> &Delta;V = 30.61 &minus; 0.0188 = 30.59 L mol<sup>&minus;1</sup></p>
+              <p class="math-eq">P&Delta;V = (1 atm)(30.59 L mol<sup>&minus;1</sup>)(101.3 J / L&middot;atm) = <strong>+3100 J mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `At constant pressure, &Delta;H &minus; &Delta;U = P&Delta;V. Condensed phases (solid &rarr; liquid) have tiny volume changes, so &Delta;H &approx; &Delta;U. Vaporization produces a gas with huge volume expansion, making P&Delta;V (and thus &Delta;H &minus; &Delta;U) large.`,
+            whyAr: `عند ضغط ثابت الفرق بين &Delta;H و &Delta;U هو الشغل الحجمي P&Delta;V. في الانصهار التغير في الحجم شبه منعدم فالفرق تافه (&minus;0.16 J)، أما في الغليان السائل بيتحول لبخار وحجمه بيكبر جداً فالفرق بيبقى كبير (+3100 J).`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-ex4',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Worked Example 4 (p. 6)',
+        title: 'Heating Monatomic Xenon Gas (ΔU and ΔH)',
+        problemText: `Calculate the values of &Delta;U and &Delta;H for the heating of 55.40 g of xenon from 300 K to 400 K. Assume ideal-gas behavior and that the heat capacities at constant volume and constant pressure are independent of temperature.`,
+        parts: [
+          {
+            key: 'deltaU',
+            buttonLabel: 'Show ΔU & Why / أظهر إجابة الدلتا U',
+            keywords: ['delta U', 'ΔU', 'الدلتا U', 'xenon', 'Xe', 'monatomic', '55.40'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">&Delta;U = 526 J</span>`,
+            steps: `
+              <p class="math-eq">Moles of Xe (M = 131.3 g mol<sup>&minus;1</sup>): n = 55.40 / 131.3 = 0.4219 mol</p>
+              <p class="math-eq">Xenon is monatomic, so C&#772;<sub>V</sub> = (3/2)R = 12.47 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></p>
+              <p class="math-eq">&Delta;U = nC&#772;<sub>V</sub>&Delta;T = (0.4219 mol)(12.47 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(400 &minus; 300 K) = <strong>526 J</strong></p>
+            `,
+            whyEn: `A monatomic ideal gas has only 3 translational degrees of freedom, giving molar internal energy U&#772; = (3/2)RT and C&#772;<sub>V</sub> = (3/2)R.`,
+            whyAr: `الزينون (Xe) غاز خامل أحادي الذرة (monatomic)، فالسعة الحرارية المولية له عند حجم ثابت دائماً C&#772;<sub>V</sub> = 3/2 R، وبنضربها في n&Delta;T.`
+          },
+          {
+            key: 'deltaH',
+            buttonLabel: 'Show ΔH & Why / أظهر إجابة الدلتا H',
+            keywords: ['delta H', 'ΔH', 'الدلتا H', 'xenon', 'Xe', 'Cp'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">&Delta;H = 877 J</span>`,
+            steps: `
+              <p class="math-eq">For an ideal gas: C&#772;<sub>P</sub> = C&#772;<sub>V</sub> + R = (5/2)R = 20.79 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></p>
+              <p class="math-eq">&Delta;H = nC&#772;<sub>P</sub>&Delta;T = (0.4219 mol)(20.79 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(400 &minus; 300 K) = <strong>877 J</strong></p>
+            `,
+            whyEn: `Since H&#772; = U&#772; + PV&#772; = U&#772; + RT for an ideal gas, differentiating with respect to T gives C&#772;<sub>P</sub> = C&#772;<sub>V</sub> + R = (5/2)R.`,
+            whyAr: `لأي غاز مثالي C&#772;<sub>P</sub> = C&#772;<sub>V</sub> + R، يعني 5/2 R للغاز أحادي الذرة، وبنضربها في n&Delta;T عشان نجيب &Delta;H.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-ex5',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Worked Example 5 (p. 7)',
+        title: 'Enthalpy Change with Temperature-Dependent Heat Capacity C̄p(T)',
+        problemText: `The molar heat capacity of oxygen at constant pressure is given by (25.7 + 0.0130 T/K) J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> over a certain temperature range. Calculate the enthalpy change when 1.46 moles of O<sub>2</sub> are heated from 298 K to 367 K.`,
+        parts: [
+          {
+            key: 'deltaH',
+            buttonLabel: 'Show ΔH & Why / أظهر إجابة الدلتا H',
+            keywords: ['delta H', 'ΔH', 'الدلتا H', 'oxygen', 'O2', 'integral', '25.7', '1.46'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">&Delta;H = 3.02 &times; 10<sup>3</sup> J</span>`,
+            steps: `
+              <p class="math-eq">&Delta;H = &int;<sub>298</sub><sup>367</sup> nC&#772;<sub>P</sub> dT = (1.46 mol) &int;<sub>298</sub><sup>367</sup> (25.7 + 0.0130 T) dT</p>
+              <p class="math-eq">&Delta;H = 1.46 [ 25.7 T + (0.0130 / 2) T<sup>2</sup> ]<sub>298</sub><sup>367</sup></p>
+              <p class="math-eq">&Delta;H = 1.46 [ 25.7(367 &minus; 298) + 0.0065(367<sup>2</sup> &minus; 298<sup>2</sup>) ] = <strong>3.02 &times; 10<sup>3</sup> J</strong></p>
+            `,
+            whyEn: `Because C&#772;<sub>P</sub> varies with temperature T, we cannot simply multiply C&#772;<sub>P</sub> by &Delta;T; we must integrate dH = nC&#772;<sub>P</sub>(T) dT between T<sub>1</sub> and T<sub>2</sub>.`,
+            whyAr: `هنا السعة الحرارية C&#772;<sub>P</sub> مش رقم ثابت، دي دالة في درجة الحرارة T، فماينفعش نضرب في &Delta;T وخلاص؛ لازم نعمل تكامل (Integration) من T<sub>1</sub> لـ T<sub>2</sub>.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-ex6',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Worked Example 6 (p. 8)',
+        title: 'Reversible Adiabatic Expansion (Final T₂, ΔU, and Work w)',
+        problemText: `Continuing the expansion problem of 0.850 mol of a monatomic ideal gas initially at 15.0 atm and 300 K expanding to 1.00 atm, calculate the final temperature T<sub>2</sub>, &Delta;U, and w if the expansion is carried out adiabatically and reversibly.`,
+        parts: [
+          {
+            key: 'work-deltaU-T2',
+            buttonLabel: 'Show T₂, Work (w) & ΔU & Why / أظهر إجابة الورك والدلتا U',
+            keywords: ['work', 'الورك', 'delta U', 'ΔU', 'الدلتا U', 'adiabatic', 'T2', '102 K', '0.850'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">T<sub>2</sub> = 102 K &nbsp;|&nbsp; &Delta;U = w = &minus;2.10 &times; 10<sup>3</sup> J</span>`,
+            steps: `
+              <p class="math-eq">1) Initial volume: V<sub>1</sub> = nRT<sub>1</sub>/P<sub>1</sub> = (0.850)(0.08206)(300)/15.0 = 1.40 L</p>
+              <p class="math-eq">2) For a monatomic gas, &gamma; = C&#772;<sub>P</sub>/C&#772;<sub>V</sub> = 5/3. Using P<sub>1</sub>V<sub>1</sub><sup>&gamma;</sup> = P<sub>2</sub>V<sub>2</sub><sup>&gamma;</sup>:</p>
+              <p class="math-eq">V<sub>2</sub> = (P<sub>1</sub>/P<sub>2</sub>)<sup>1/&gamma;</sup> V<sub>1</sub> = (15.0/1.00)<sup>3/5</sup> (1.40 L) = 7.11 L</p>
+              <p class="math-eq">3) Final temperature: T<sub>2</sub> = P<sub>2</sub>V<sub>2</sub>/(nR) = (1.00)(7.11)/[(0.850)(0.08206)] = <strong>102 K</strong></p>
+              <p class="math-eq">4) Since q = 0 (adiabatic): &Delta;U = w = nC&#772;<sub>V</sub>(T<sub>2</sub> &minus; T<sub>1</sub>) = (0.850)(12.47)(102 &minus; 300) = <strong>&minus;2.10 &times; 10<sup>3</sup> J</strong></p>
+            `,
+            whyEn: `In an adiabatic process, no heat enters or leaves (q = 0), so &Delta;U = w. The gas performs expansion work entirely at the expense of its internal energy, causing the temperature to drop sharply from 300 K to 102 K.`,
+            whyAr: `في العملية الأديباتية (Adiabatic) مفيش تبادل حراري (q = 0)، فالشغل اللي الغاز بيبذله بيتسحب من طاقته الداخلية (&Delta;U = w)، وعشان كده درجة حرارته بتبرد جداً من 300 K لـ 102 K.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-ex7',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Worked Example 7 (p. 9)',
+        title: "Hess's Law — Standard Molar Enthalpy of Formation of Acetylene (C₂H₂)",
+        problemText: `Calculate the standard molar enthalpy of formation of acetylene (C<sub>2</sub>H<sub>2</sub>) from its elements: 2 C(graphite) + H<sub>2</sub>(g) &rarr; C<sub>2</sub>H<sub>2</sub>(g), given:<br/>
+        (1) C(graphite) + O<sub>2</sub>(g) &rarr; CO<sub>2</sub>(g), &Delta;<sub>r</sub>H&deg; = &minus;393.5 kJ mol<sup>&minus;1</sup><br/>
+        (2) H<sub>2</sub>(g) + &frac12; O<sub>2</sub>(g) &rarr; H<sub>2</sub>O(l), &Delta;<sub>r</sub>H&deg; = &minus;285.8 kJ mol<sup>&minus;1</sup><br/>
+        (3) 2 C<sub>2</sub>H<sub>2</sub>(g) + 5 O<sub>2</sub>(g) &rarr; 4 CO<sub>2</sub>(g) + 2 H<sub>2</sub>O(l), &Delta;<sub>r</sub>H&deg; = &minus;2598.8 kJ mol<sup>&minus;1</sup>`,
+        parts: [
+          {
+            key: 'deltaH',
+            buttonLabel: 'Show ΔfH° & Why / أظهر إجابة الدلتا H للتكوين',
+            keywords: ['delta H', 'ΔH', 'الدلتا H', 'Hess', 'acetylene', 'C2H2', 'formation'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">&Delta;<sub>f</sub>H&#772;&deg;(C<sub>2</sub>H<sub>2</sub>) = +226.6 kJ mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Reverse eq. (3) to put C<sub>2</sub>H<sub>2</sub> on the product side: &Delta;<sub>r</sub>H&deg;<sub>4</sub> = +2598.8 kJ mol<sup>&minus;1</sup></p>
+              <p class="math-eq">Combine 4&times;(eq. 1) + 2&times;(eq. 2) + (eq. 4):</p>
+              <p class="math-eq">&Delta;<sub>r</sub>H&deg; = 4(&minus;393.5) + 2(&minus;285.8) + 2598.8 = &minus;1574.0 &minus; 571.6 + 2598.8 = +453.2 kJ mol<sup>&minus;1</sup> (for 2 mol C<sub>2</sub>H<sub>2</sub>)</p>
+              <p class="math-eq">Divide by 2 for 1 mole of C<sub>2</sub>H<sub>2</sub>: &Delta;<sub>f</sub>H&#772;&deg; = +453.2 / 2 = <strong>+226.6 kJ mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `Enthalpy is a state function, so &Delta;H for an overall reaction equals the sum of &Delta;H values of individual steps (Hess's Law). Standard enthalpy of formation refers to forming 1 mole of compound from its elements.`,
+            whyAr: `بقانون هس (Hess's Law) بنظبط المعادلات عشان نوصل للمعادلة المطلوبة: نعكس المعادلة التالتة ونغير إشارتها، ونضرب الأولى في 4 والتانية في 2، وفي الآخر نقسم على 2 عشان نجيب مول واحد بس.`
+          }
+        ]
+      },
+
+      // --- END-OF-CHAPTER 1.7 PROBLEMS (Pages 10-11) ---
+      {
+        id: 'ch1-p1',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.1 (p. 10)',
+        title: 'State Functions vs. Path Functions (P, V, T, w, q)',
+        problemText: `Explain the term state function. Which of the following are state functions? P, V, T, w, q`,
+        parts: [
+          {
+            key: 'state-func',
+            buttonLabel: 'Show Answer & Why / أظهر الإجابة والسبب',
+            keywords: ['state function', 'work', 'الورك', 'P', 'V', 'T', 'w', 'q'],
+            answer: `<span class="font-bold text-indigo-700 dark:text-indigo-300">State functions: P, V, T</span> &nbsp;|&nbsp; Path functions: w, q`,
+            steps: `
+              <p><strong>State function:</strong> A thermodynamic property whose value depends only on the current state of the system (initial and final states) and is independent of the path taken to reach that state.</p>
+              <p>Pressure (P), volume (V), and temperature (T) depend only on the state of the system, whereas work (w) and heat (q) depend on how the process is carried out (e.g., reversible vs. irreversible).</p>
+            `,
+            whyEn: `For any state function X, &Delta;X = X<sub>final</sub> &minus; X<sub>initial</sub> is fixed between two states, whereas w and q are energy transfers in transit that vary with the process path.`,
+            whyAr: `دالة الحالة (State function) زي P, V, T بتعتمد على البداية والنهاية بس ومالهاش دعوة مشينا إزاي، أما الشغل w والحرارة q دول دوال مسار (Path functions) بتتغير قيمتهم حسب طريقة العملية.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p2',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.2 (p. 10)',
+        title: 'Work Done by H₂ Gas Evolution: Zn(s) + H₂SO₄(aq)',
+        problemText: `Calculate the work done by the reaction Zn(s) + H<sub>2</sub>SO<sub>4</sub>(aq) &rarr; ZnSO<sub>4</sub>(aq) + H<sub>2</sub>(g) when 1.0 mole of hydrogen gas is collected at 273 K and 1.0 atm. (Neglect volume changes other than the change in gas volume.)`,
+        parts: [
+          {
+            key: 'work-zn',
+            buttonLabel: 'Show Work (w) & Why / أظهر إجابة الورك',
+            keywords: ['work', 'الورك', 'ورك', 'Zn', 'H2', '273 K', '1.0 atm'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">w = &minus;22.4 L&middot;atm = &minus;2.27 kJ (&minus;2270 J)</span>`,
+            steps: `
+              <p class="math-eq">&Delta;V &approx; V(H<sub>2</sub>) = <span class="frac"><span>nRT</span><span>P</span></span> = <span class="frac"><span>(1.0 mol)(0.08206 L&middot;atm&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(273 K)</span><span>1.0 atm</span></span> = 22.4 L</p>
+              <p class="math-eq">w = &minus;P<sub>ex</sub>&Delta;V = &minus;(1.0 atm)(22.4 L) = &minus;22.4 L&middot;atm</p>
+              <p class="math-eq">w = &minus;22.4 L&middot;atm &times; 101.3 J/(L&middot;atm) = &minus;2269 J = <strong>&minus;2.27 kJ</strong></p>
+            `,
+            whyEn: `As 1.0 mol of H<sub>2</sub>(g) forms against a constant atmospheric pressure of 1.0 atm, the system expands by &Delta;V = nRT/P = 22.4 L and pushes back the atmosphere, doing work w = &minus;P<sub>ex</sub>&Delta;V = &minus;&Delta;n<sub>g</sub>RT.`,
+            whyAr: `تصاعد 1 مول غاز هيدروجين بيزق الهواء الجوي (1.0 atm) ويزود الحجم بمقدار 22.4 لتر، فبنحسب الشغل من w = &minus;P<sub>ex</sub>&Delta;V = &minus;&Delta;n<sub>g</sub>RT.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p3',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.3 (p. 10)',
+        title: 'Isothermal Expansion of Ethane (Constant External Pressure vs. Reversible)',
+        problemText: `A 7.24-g sample of ethane occupies 4.65 L at 294 K. (a) Calculate the work done when the gas expands isothermally against a constant external pressure of 0.500 atm until its volume is 6.87 L. (b) Calculate the work done if the same expansion occurs reversibly.`,
+        parts: [
+          {
+            key: 'work-ethane-a',
+            buttonLabel: 'Show Work (a) Constant P & Why / أظهر إجابة الورك (أ)',
+            keywords: ['work', 'الورك', 'ورك', 'ethane', '7.24', '0.500 atm', '6.87'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">w = &minus;1.11 L&middot;atm = &minus;112 J</span>`,
+            steps: `
+              <p class="math-eq">&Delta;V = V<sub>2</sub> &minus; V<sub>1</sub> = 6.87 L &minus; 4.65 L = 2.22 L</p>
+              <p class="math-eq">w = &minus;P<sub>ex</sub>&Delta;V = &minus;(0.500 atm)(2.22 L) = &minus;1.11 L&middot;atm</p>
+              <p class="math-eq">w = &minus;1.11 L&middot;atm &times; 101.3 J/(L&middot;atm) = <strong>&minus;112.4 J (&minus;112 J)</strong></p>
+            `,
+            whyEn: `Because the external opposing pressure is held constant at 0.500 atm during expansion from 4.65 L to 6.87 L, we apply w = &minus;P<sub>ex</sub>&Delta;V directly.`,
+            whyAr: `التمدد ضد ضغط خارجي ثابت 0.500 atm، فبنحسب فرق الحجم &Delta;V = 6.87 &minus; 4.65 ونضربه في &minus;P<sub>ex</sub> ونحول للجول.`
+          },
+          {
+            key: 'work-ethane-b',
+            buttonLabel: 'Show Work (b) Reversible & Why / أظهر إجابة الورك (ب)',
+            keywords: ['work', 'الورك', 'ورك', 'ethane', 'reversible', '7.24'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">w = &minus;230 J</span>`,
+            steps: `
+              <p class="math-eq">Molar mass of ethane (C<sub>2</sub>H<sub>6</sub>) = 30.07 g mol<sup>&minus;1</sup> &rArr; n = 7.24 / 30.07 = 0.2408 mol</p>
+              <p class="math-eq">w = &minus;nRT ln(V<sub>2</sub>/V<sub>1</sub>) = &minus;(0.2408 mol)(8.314 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(294 K) ln(6.87 / 4.65)</p>
+              <p class="math-eq">w = &minus;(588.6 J)(0.3903) = <strong>&minus;230 J</strong></p>
+            `,
+            whyEn: `For a reversible isothermal expansion of an ideal gas, P<sub>ex</sub> = nRT/V, giving w = &minus;nRT ln(V<sub>2</sub>/V<sub>1</sub>). Notice |w<sub>rev</sub>| (230 J) &gt; |w<sub>irrev</sub>| (112 J).`,
+            whyAr: `في الحالة العكسية (Reversible) بنحسب عدد المولات n من الكتلة (7.24 / 30.07) ونستخدم قانون اللوغاريتم w = &minus;nRT ln(V<sub>2</sub>/V<sub>1</sub>).`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p4',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.4 (p. 10)',
+        title: 'Isothermal Compression by a Mechanical Force (ΔU and q)',
+        problemText: `An ideal gas is compressed isothermally by a force of 85 newtons acting through 0.24 meter. Calculate the values of &Delta;U and q.`,
+        parts: [
+          {
+            key: 'deltaU-q-force',
+            buttonLabel: 'Show ΔU, q & Work & Why / أظهر إجابة الدلتا U والحرارة',
+            keywords: ['delta U', 'ΔU', 'الدلتا U', 'work', 'الورك', '85 newtons', '0.24', 'q'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">w = +20.4 J &nbsp;|&nbsp; &Delta;U = 0 &nbsp;|&nbsp; q = &minus;20.4 J</span>`,
+            steps: `
+              <p class="math-eq">Work done ON the gas during compression: w = +F &times; d = (85 N)(0.24 m) = <strong>+20.4 J</strong></p>
+              <p class="math-eq">Since the process is isothermal (&Delta;T = 0) for an ideal gas: <strong>&Delta;U = 0</strong></p>
+              <p class="math-eq">From the First Law (&Delta;U = q + w): 0 = q + 20.4 J &rArr; <strong>q = &minus;20.4 J</strong></p>
+            `,
+            whyEn: `For an ideal gas, internal energy depends solely on temperature (&Delta;U = nC&#772;<sub>V</sub>&Delta;T = 0 when isothermal). Thus all work done on the gas (+20.4 J) is released as heat to the surroundings (q = &minus;20.4 J).`,
+            whyAr: `العملية ثابتة الحرارة (Isothermal) لغاز مثالي، إذن &Delta;U = 0. الشغل المبذول على الغاز في الانضغاط موجب (w = F&times;d = +20.4 J)، ومن القانون الأول &Delta;U = q + w تطلع q = &minus;20.4 J.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p5',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.5 (p. 10)',
+        title: 'Isothermal Compression from (2.0 atm, 2.0 L) to (4.0 atm, 1.0 L)',
+        problemText: `An ideal gas is compressed isothermally from 2.0 atm and 2.0 L to 4.0 atm and 1.0 L. Calculate the values of &Delta;U and &Delta;H if the process is carried out (a) reversibly and (b) irreversibly.`,
+        parts: [
+          {
+            key: 'deltaU-deltaH-pv',
+            buttonLabel: 'Show ΔU & ΔH (a & b) & Why / أظهر إجابة الدلتا U والدلتا H',
+            keywords: ['delta U', 'ΔU', 'delta H', 'ΔH', 'الدلتا U', 'الدلتا H', '2.0 atm', '4.0 atm'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">(a) Reversible: &Delta;U = 0, &Delta;H = 0 &nbsp;|&nbsp; (b) Irreversible: &Delta;U = 0, &Delta;H = 0</span>`,
+            steps: `
+              <p class="math-eq">Check Boyle's Law: P<sub>1</sub>V<sub>1</sub> = (2.0 atm)(2.0 L) = 4.0 L&middot;atm and P<sub>2</sub>V<sub>2</sub> = (4.0 atm)(1.0 L) = 4.0 L&middot;atm &rArr; T<sub>2</sub> = T<sub>1</sub> (&Delta;T = 0).</p>
+              <p class="math-eq">For an ideal gas at constant T: <strong>&Delta;U = nC&#772;<sub>V</sub>&Delta;T = 0</strong> and <strong>&Delta;H = nC&#772;<sub>P</sub>&Delta;T = 0</strong>.</p>
+              <p>Because U and H are state functions, &Delta;U = 0 and &Delta;H = 0 for both reversible and irreversible paths.</p>
+            `,
+            whyEn: `For an ideal gas, both U and H depend only on temperature, and both are state functions. Since &Delta;T = 0 in both (a) and (b), &Delta;U and &Delta;H are zero regardless of reversibility.`,
+            whyAr: `طاقة الغاز المثالي U والإنثالبي H بيعتمدوا على درجة الحرارة بس، وهما دوال حالة (State functions)، فطالما الحرارة ثابتة (&Delta;T = 0) يبقى &Delta;U = 0 و &Delta;H = 0 سواء العملية عكسية أو غير عكسية.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p6',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.6 (p. 10)',
+        title: 'Molar Heat Capacity of Benzene at Constant Pressure (C̄p)',
+        problemText: `It takes 330 joules of energy to raise the temperature of 24.6 g of benzene from 21.0&deg;C to 28.7&deg;C at constant pressure. What is the molar heat capacity of benzene at constant pressure?`,
+        parts: [
+          {
+            key: 'cp-benzene',
+            buttonLabel: 'Show C̄p & Why / أظهر إجابة السعة الحرارية المولية',
+            keywords: ['Cp', 'benzene', '330', '24.6', 'heat capacity', 'الدلتا H'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">C&#772;<sub>P</sub> = 136 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Molar mass of benzene (C<sub>6</sub>H<sub>6</sub>) = 78.11 g mol<sup>&minus;1</sup> &rArr; n = 24.6 / 78.11 = 0.3149 mol</p>
+              <p class="math-eq">&Delta;T = 28.7&deg;C &minus; 21.0&deg;C = 7.7 K</p>
+              <p class="math-eq">At constant pressure: q<sub>P</sub> = &Delta;H = nC&#772;<sub>P</sub>&Delta;T &rArr; C&#772;<sub>P</sub> = <span class="frac"><span>330 J</span><span>(0.3149 mol)(7.7 K)</span></span> = <strong>136 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `At constant pressure, heat absorbed equals &Delta;H = nC&#772;<sub>P</sub>&Delta;T. Dividing q<sub>P</sub> by moles n and temperature rise &Delta;T yields the molar heat capacity C&#772;<sub>P</sub>.`,
+            whyAr: `عند ضغط ثابت q<sub>P</sub> = &Delta;H = nC&#772;<sub>P</sub>&Delta;T؛ بنحول جرامات البنزين لمولات (نقسم على 78.11) ونعوض عشان نطلع C&#772;<sub>P</sub>.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p7',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.7 (p. 10)',
+        title: 'Reversible Adiabatic Expansion of 1 mol Monatomic Gas (5.00 m³ to 25.0 m³)',
+        problemText: `Calculate the values of q, w, &Delta;U, and &Delta;H for the reversible adiabatic expansion of 1 mole of a monatomic ideal gas from 5.00 m<sup>3</sup> to 25.0 m<sup>3</sup>. The temperature of the gas is initially 298 K.`,
+        parts: [
+          {
+            key: 'work-deltaU-deltaH',
+            buttonLabel: 'Show q, Work (w), ΔU & ΔH & Why / أظهر إجابة الورك والدلتا U والدلتا H',
+            keywords: ['work', 'الورك', 'delta U', 'ΔU', 'delta H', 'ΔH', 'الدلتا U', 'الدلتا H', 'adiabatic', '5.00', '25.0'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">q = 0 &nbsp;|&nbsp; w = &Delta;U = &minus;2.45 kJ &nbsp;|&nbsp; &Delta;H = &minus;4.08 kJ</span> (T<sub>2</sub> = 102 K)`,
+            steps: `
+              <p class="math-eq">1) Adiabatic process: <strong>q = 0</strong></p>
+              <p class="math-eq">2) For monatomic gas, &gamma; = 5/3 &rArr; &gamma; &minus; 1 = 2/3. Using T<sub>2</sub>V<sub>2</sub><sup>&gamma;&minus;1</sup> = T<sub>1</sub>V<sub>1</sub><sup>&gamma;&minus;1</sup>:</p>
+              <p class="math-eq">T<sub>2</sub> = 298 K &times; (5.00 / 25.0)<sup>2/3</sup> = 298 &times; (0.200)<sup>0.6667</sup> = <strong>101.9 K</strong></p>
+              <p class="math-eq">3) &Delta;U = w = nC&#772;<sub>V</sub>(T<sub>2</sub> &minus; T<sub>1</sub>) = (1 mol)(12.47 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(101.9 &minus; 298 K) = &minus;2445 J = <strong>&minus;2.45 kJ</strong></p>
+              <p class="math-eq">4) &Delta;H = nC&#772;<sub>P</sub>(T<sub>2</sub> &minus; T<sub>1</sub>) = (1 mol)(20.79 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>)(101.9 &minus; 298 K) = &minus;4077 J = <strong>&minus;4.08 kJ</strong></p>
+            `,
+            whyEn: `In an adiabatic process q = 0, so &Delta;U = w = nC&#772;<sub>V</sub>&Delta;T. Even though pressure changes, &Delta;H = nC&#772;<sub>P</sub>&Delta;T still holds for any ideal gas because H is a state function of T only.`,
+            whyAr: `الأديباتي معناه q = 0 إذن &Delta;U = w = nC&#772;<sub>V</sub>&Delta;T. ونجيب T<sub>2</sub> من قانون T<sub>2</sub>V<sub>2</sub><sup>&gamma;&minus;1</sup> = T<sub>1</sub>V<sub>1</sub><sup>&gamma;&minus;1</sup>، ولأي غاز مثالي &Delta;H = nC&#772;<sub>P</sub>&Delta;T دايماً.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p8',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.8 (p. 11)',
+        title: 'Standard Enthalpies of Formation Equal to Zero vs. Non-Zero at 25°C',
+        problemText: `Which of the following standard enthalpy of formation values is not zero at 25&deg;C? Na(s), Ne(g), CH<sub>4</sub>(g), S<sub>8</sub>(s), Hg(l), H(g).`,
+        parts: [
+          {
+            key: 'deltaH-f-zero',
+            buttonLabel: 'Show Answer & Why / أظهر الإجابة والسبب',
+            keywords: ['delta H', 'ΔH', 'الدلتا H', 'CH4', 'H(g)', 'formation', '25°C'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">CH<sub>4</sub>(g) and H(g)</span> do NOT have &Delta;<sub>f</sub>H&deg; = 0.`,
+            steps: `
+              <p>Elements in their most stable reference state at 25&deg;C (298.15 K) and 1 bar have &Delta;<sub>f</sub>H&deg; = 0: Na(s), Ne(g), S<sub>8</sub>(s), and Hg(l).</p>
+              <p><strong>CH<sub>4</sub>(g)</strong> is a compound (&Delta;<sub>f</sub>H&deg; = &minus;74.8 kJ mol<sup>&minus;1</sup>), and <strong>H(g)</strong> is monatomic hydrogen rather than the stable diatomic reference state H<sub>2</sub>(g) (&Delta;<sub>f</sub>H&deg;[H(g)] = +218.0 kJ mol<sup>&minus;1</sup>).</p>
+            `,
+            whyEn: `By thermodynamic convention, &Delta;<sub>f</sub>H&deg; is defined as zero only for pure elements in their thermodynamically most stable allotrope/phase at 298.15 K and 1 bar.`,
+            whyAr: `حرارة التكوين القياسية &Delta;<sub>f</sub>H&deg; بتساوي صفر للعناصر في صورتها المستقرة بس. الميثان CH<sub>4</sub> ده مركب، و H(g) ذرة مفردة مش جزيء H<sub>2</sub>(g) المستقر، فعشان كده الاتنين مش بصفر.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch1-p9',
+        section: 'ch1-first-law',
+        badge: 'Ch. 1 • Problem 1.7.9 (p. 11)',
+        title: 'Heat Evolved in Producing 1.26 × 10⁴ g of Ammonia (NH₃)',
+        problemText: `Determine the amount of heat (in kJ) given off when 1.26 &times; 10<sup>4</sup> g of ammonia is produced according to the equation:<br/>
+        N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) &rarr; 2 NH<sub>3</sub>(g), &nbsp;&Delta;<sub>r</sub>H&deg; = &minus;92.6 kJ mol<sup>&minus;1</sup><br/>
+        Assume the reaction takes place under standard-state conditions at 25&deg;C.`,
+        parts: [
+          {
+            key: 'deltaH-ammonia',
+            buttonLabel: 'Show Heat Evolved (ΔH) & Why / أظهر إجابة الدلتا H',
+            keywords: ['delta H', 'ΔH', 'الدلتا H', 'ammonia', 'NH3', '1.26', '92.6'],
+            answer: `<span class="math-eq font-bold text-indigo-700 dark:text-indigo-300">3.43 &times; 10<sup>4</sup> kJ</span> of heat is given off (&Delta;H = &minus;3.43 &times; 10<sup>4</sup> kJ).`,
+            steps: `
+              <p class="math-eq">Molar mass of NH<sub>3</sub> = 17.03 g mol<sup>&minus;1</sup></p>
+              <p class="math-eq">Moles of NH<sub>3</sub> produced: n(NH<sub>3</sub>) = <span class="frac"><span>1.26 &times; 10<sup>4</sup> g</span><span>17.03 g mol<sup>&minus;1</sup></span></span> = 739.9 mol</p>
+              <p class="math-eq">Since 2 mol NH<sub>3</sub> releases 92.6 kJ: q = <span class="frac"><span>739.9 mol</span><span>2 mol</span></span> &times; (&minus;92.6 kJ) = <strong>&minus;3.43 &times; 10<sup>4</sup> kJ</strong></p>
+            `,
+            whyEn: `The given &Delta;<sub>r</sub>H&deg; = &minus;92.6 kJ corresponds to 1 mole of reaction as written, which produces 2 moles of NH<sub>3</sub>. Dividing total moles of NH<sub>3</sub> by 2 gives the reaction extent.`,
+            whyAr: `المعادلة الموزونة بتطلع 2 مول NH<sub>3</sub> قصاد &minus;92.6 kJ، فبنحسب عدد مولات الأمونيا الناتجة ونقسمها على 2 وبعدين نضرب في 92.6.`
+          }
+        ]
+      },
+
+      // =========================================================================
+      // SECTION 2: CHAPTER 2 — SECOND LAW OF THERMODYNAMICS
+      // =========================================================================
+      {
+        id: 'ch2-ex1',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Worked Example 1 (p. 12)',
+        title: 'Maximum Thermal Efficiency of a Steam Power Plant (Carnot Efficiency)',
+        problemText: `At a power plant, superheated steam at 560&deg;C is used to drive a turbine for electricity generation. The steam is discharged to a cooling tower at 38&deg;C. Calculate the maximum efficiency of this process.`,
+        parts: [
+          {
+            key: 'efficiency',
+            buttonLabel: 'Show Efficiency (η) & Why / أظهر إجابة الكفاءة',
+            keywords: ['efficiency', 'كفاءة', 'Carnot', '560', '38', 'turbine'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&eta; = 0.63 &nbsp;or&nbsp; 63%</span>`,
+            steps: `
+              <p class="math-eq">Convert temperatures to Kelvin: T<sub>2</sub> (hot) = 560 + 273 = 833 K; T<sub>1</sub> (cold) = 38 + 273 = 311 K</p>
+              <p class="math-eq">&eta; = <span class="frac"><span>T<sub>2</sub> &minus; T<sub>1</sub></span><span>T<sub>2</sub></span></span> = <span class="frac"><span>833 K &minus; 311 K</span><span>833 K</span></span> = <strong>0.63 (63%)</strong></p>
+            `,
+            whyEn: `By the Second Law of Thermodynamics (Carnot's theorem), no heat engine operating between two reservoirs can exceed the reversible Carnot efficiency &eta; = 1 &minus; T<sub>cold</sub>/T<sub>hot</sub>, where temperatures must be in Kelvin.`,
+            whyAr: `من القانون التاني (دورة كارنو)، أقصى كفاءة لأي محرك حراري هي &eta; = (T<sub>hot</sub> &minus; T<sub>cold</sub>)/T<sub>hot</sub>، ولازم نحول درجات الحرارة للكلفن قبل التعويض.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-ex2',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Worked Example 2 (pp. 13–14)',
+        title: 'Entropy Changes (ΔS_sys, ΔS_surr, ΔS_univ) for Irreversible Isothermal Expansion',
+        problemText: `A quantity of 0.50 mole of an ideal gas at 20&deg;C expands isothermally against a constant pressure of 2.0 atm from 1.0 L to 5.0 L. Calculate the values of &Delta;S<sub>sys</sub>, &Delta;S<sub>surr</sub>, and &Delta;S<sub>univ</sub>.`,
+        parts: [
+          {
+            key: 'deltaS-sys',
+            buttonLabel: 'Show ΔS_sys & Why / أظهر إجابة الدلتا S للنظام',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'ΔS_sys', '0.50', '5.0 L'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;S<sub>sys</sub> = +6.7 J K<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">&Delta;S<sub>sys</sub> = nR ln(V<sub>2</sub>/V<sub>1</sub>) = (0.50 mol)(8.314 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>) ln(5.0 L / 1.0 L) = <strong>+6.7 J K<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `Entropy S is a state function, so &Delta;S<sub>sys</sub> for an irreversible expansion equals &Delta;S<sub>sys</sub> along a reversible isothermal path connecting the same volumes: &Delta;S<sub>sys</sub> = q<sub>rev</sub>/T = nR ln(V<sub>2</sub>/V<sub>1</sub>).`,
+            whyAr: `الإنتروبي دالة حالة (State function)، فبنحسب &Delta;S<sub>sys</sub> بقانون المسار العكسي nR ln(V<sub>2</sub>/V<sub>1</sub>) حتى لو التمدد الحقيقي كان غير عكسي.`
+          },
+          {
+            key: 'deltaS-surr-univ',
+            buttonLabel: 'Show ΔS_surr & ΔS_univ & Why / أظهر إجابة الدلتا S للمحيط والكون',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'ΔS_surr', 'ΔS_univ', 'spontaneous'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;S<sub>surr</sub> = &minus;2.8 J K<sup>&minus;1</sup> &nbsp;|&nbsp; &Delta;S<sub>univ</sub> = +3.9 J K<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Actual irreversible work: w = &minus;P<sub>ex</sub>&Delta;V = &minus;(2.0 atm)(5.0 &minus; 1.0 L) = &minus;8.0 L&middot;atm = &minus;810 J</p>
+              <p class="math-eq">Since &Delta;U = 0: q<sub>sys</sub> = &minus;w = +810 J &rArr; q<sub>surr</sub> = &minus;810 J at T = 293 K</p>
+              <p class="math-eq">&Delta;S<sub>surr</sub> = q<sub>surr</sub> / T = &minus;810 J / 293 K = <strong>&minus;2.8 J K<sup>&minus;1</sup></strong></p>
+              <p class="math-eq">&Delta;S<sub>univ</sub> = &Delta;S<sub>sys</sub> + &Delta;S<sub>surr</sub> = 6.7 &minus; 2.8 = <strong>+3.9 J K<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `For the surroundings at constant T, &Delta;S<sub>surr</sub> = q<sub>surr</sub>/T using the actual heat transferred. Because &Delta;S<sub>univ</sub> &gt; 0 (+3.9 J K<sup>&minus;1</sup>), the process is spontaneous.`,
+            whyAr: `في المحيط بنستخدم الحرارة الفعلية المفقودة (q<sub>surr</sub> = &minus;810 J) ونقسمها على T بالكلفن، ولما نجمع &Delta;S<sub>sys</sub> + &Delta;S<sub>surr</sub> تطلع &Delta;S<sub>univ</sub> موجبة (+3.9) يعني العملية تلقائية (Spontaneous).`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-ex3',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Worked Example 3 (p. 15)',
+        title: 'Entropy Changes of Fusion and Vaporization of Water',
+        problemText: `The molar enthalpies of fusion and vaporization of water are 6.01 kJ mol<sup>&minus;1</sup> and 40.79 kJ mol<sup>&minus;1</sup>, respectively. Calculate the entropy changes for the fusion and vaporization of 1 mole of water at its normal melting point (273 K) and boiling point (373 K).`,
+        parts: [
+          {
+            key: 'deltaS-phase',
+            buttonLabel: 'Show ΔfusS̄ & ΔvapS̄ & Why / أظهر إجابة الدلتا S للانصهار والتبخر',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'fusion', 'vaporization', 'water', '6.01', '40.79'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;<sub>fus</sub>S&#772; = +22.0 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> &nbsp;|&nbsp; &Delta;<sub>vap</sub>S&#772; = +109.3 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">&Delta;<sub>fus</sub>S&#772; = <span class="frac"><span>&Delta;<sub>fus</sub>H&#772;</span><span>T<sub>f</sub></span></span> = <span class="frac"><span>6.01 &times; 1000 J mol<sup>&minus;1</sup></span><span>273 K</span></span> = <strong>22.0 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq">&Delta;<sub>vap</sub>S&#772; = <span class="frac"><span>&Delta;<sub>vap</sub>H&#772;</span><span>T<sub>b</sub></span></span> = <span class="frac"><span>40.79 &times; 1000 J mol<sup>&minus;1</sup></span><span>373 K</span></span> = <strong>109.3 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `At the normal phase-transition temperature and 1 atm, phase equilibrium is reversible at constant T and P, so q<sub>rev</sub> = &Delta;H and &Delta;S = &Delta;H/T. Vaporization causes a much larger disorder increase than melting.`,
+            whyAr: `تغير الحالة الفيزيائية (انصهار أو غليان) بيحصل عند درجة حرارة ثابتة وضغط ثابت بشكل عكسي، فـ &Delta;S = &Delta;H / T، وما ننساش نضرب &Delta;H في 1000 عشان نحول من kJ لـ J.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-ex4',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Worked Example 4 (p. 16)',
+        title: 'Entropy Increase on Heating 200.0 g of Water from 10°C to 20°C',
+        problemText: `At constant pressure, 200.0 g of water is heated from 10&deg;C to 20&deg;C. Calculate the increase in entropy for this process. The molar heat capacity of water at constant pressure is 75.3 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup>.`,
+        parts: [
+          {
+            key: 'deltaS-water',
+            buttonLabel: 'Show ΔS & Why / أظهر إجابة الدلتا S لتسخين الماء',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', '200.0 g', 'water', '75.3', '10°C'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;S = +29.0 J K<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Moles of H<sub>2</sub>O: n = 200.0 g / 18.02 g mol<sup>&minus;1</sup> = 11.10 mol</p>
+              <p class="math-eq">T<sub>1</sub> = 283 K, &nbsp; T<sub>2</sub> = 293 K</p>
+              <p class="math-eq">&Delta;S = nC&#772;<sub>P</sub> ln(T<sub>2</sub>/T<sub>1</sub>) = (11.10 mol)(75.3 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>) ln(293 K / 283 K) = <strong>+29.0 J K<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `When a substance is heated without a phase change at constant P, dq<sub>rev</sub> = nC&#772;<sub>P</sub>dT, so integrating dS = dq<sub>rev</sub>/T gives &Delta;S = nC&#772;<sub>P</sub> ln(T<sub>2</sub>/T<sub>1</sub>).`,
+            whyAr: `التسخين بيغير درجة الحرارة تدريجياً، فلما نكامل dS = nC&#772;<sub>P</sub>dT / T بيطلع قانون اللوغاريتم &Delta;S = nC&#772;<sub>P</sub> ln(T<sub>2</sub>/T<sub>1</sub>).`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-ex6',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Worked Example 6 (p. 18)',
+        title: 'ΔS_sys, ΔS_surr, and ΔS_univ for Ammonia Synthesis at 25°C',
+        problemText: `Calculate the values of &Delta;S<sub>sys</sub>, &Delta;S<sub>surr</sub>, and &Delta;S<sub>univ</sub> for the synthesis of ammonia at 25&deg;C:<br/>
+        N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) &rarr; 2 NH<sub>3</sub>(g), &nbsp;&Delta;<sub>r</sub>H&deg; = &minus;92.6 kJ mol<sup>&minus;1</sup>`,
+        parts: [
+          {
+            key: 'deltaS-nh3-all',
+            buttonLabel: 'Show ΔS_sys, ΔS_surr & ΔS_univ & Why / أظهر إجابة الدلتا S',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'ammonia', 'NH3', '198', '311', '113'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;S<sub>sys</sub> = &minus;198 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> &nbsp;|&nbsp; &Delta;S<sub>surr</sub> = +311 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> &nbsp;|&nbsp; &Delta;S<sub>univ</sub> = +113 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">1) From Appendix B standard entropies: &Delta;S<sub>sys</sub> = 2(192.5) &minus; [191.5 + 3(130.6)] = <strong>&minus;198 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq">2) Since &Delta;H<sub>surr</sub> = &minus;&Delta;H<sub>sys</sub> = +92.6 &times; 10<sup>3</sup> J mol<sup>&minus;1</sup> at T = 298 K:</p>
+              <p class="math-eq">&Delta;S<sub>surr</sub> = <span class="frac"><span>&Delta;H<sub>surr</sub></span><span>T</span></span> = <span class="frac"><span>+92600 J mol<sup>&minus;1</sup></span><span>298 K</span></span> = <strong>+311 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq">3) &Delta;S<sub>univ</sub> = &Delta;S<sub>sys</sub> + &Delta;S<sub>surr</sub> = &minus;198 + 311 = <strong>+113 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `Although &Delta;S<sub>sys</sub> is negative (4 moles of gas become 2 moles), the reaction is strongly exothermic, releasing heat that increases &Delta;S<sub>surr</sub> by +311 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup>, making &Delta;S<sub>univ</sub> &gt; 0 (spontaneous at 25&deg;C).`,
+            whyAr: `رغم إن النظام نفسه بقى أكتر نظاماً (&Delta;S<sub>sys</sub> سالبة لأن 4 مول غاز بقوا 2 مول)، التفاعل طارد للحرارة فبيسخن المحيط ويرفع إنتروبي المحيط (+311)، وبالتالي &Delta;S<sub>univ</sub> موجبة (+113) والتفاعل تلقائي.`
+          }
+        ]
+      },
+
+      // --- END-OF-CHAPTER 2.9 SECOND LAW PROBLEMS (Page 19) ---
+      {
+        id: 'ch2-p1',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Problem 2.9.1 (p. 19)',
+        title: 'Minimum Heat Withdrawn from Hot Source to Obtain 2000 J of Work',
+        problemText: `A heat engine operates between 210&deg;C and 35&deg;C. Calculate the minimum amount of heat that must be withdrawn from the hot source to obtain 2000 J of work.`,
+        parts: [
+          {
+            key: 'min-heat-work',
+            buttonLabel: 'Show Minimum Heat (q_h) & Why / أظهر إجابة الحرارة والورك',
+            keywords: ['work', 'الورك', 'heat engine', '210°C', '35°C', '2000 J'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">q<sub>h,min</sub> = 5518 J (5.52 kJ)</span>`,
+            steps: `
+              <p class="math-eq">T<sub>h</sub> = 210 + 273.15 = 483.15 K, &nbsp; T<sub>c</sub> = 35 + 273.15 = 308.15 K</p>
+              <p class="math-eq">Maximum (Carnot) efficiency: &eta;<sub>max</sub> = 1 &minus; <span class="frac"><span>308.15</span><span>483.15</span></span> = 0.3622 (36.22%)</p>
+              <p class="math-eq">Since &eta; = |w| / q<sub>h</sub>: q<sub>h,min</sub> = <span class="frac"><span>2000 J</span><span>0.3622</span></span> = <strong>5522 J (5.52 kJ)</strong></p>
+            `,
+            whyEn: `Minimum heat input for a given work output requires maximum efficiency (&eta;<sub>max</sub> = Carnot efficiency), because q<sub>h</sub> = |w|/&eta;.`,
+            whyAr: `عشان ناخد 2000 J شغل بأقل كمية حرارة مسحوبة من المصدر الساخن، لازم المحرك يشتغل بأقصى كفاءة ممكنة (كفاءة كارنو)، وبعدها نقسم الشغل على الكفاءة.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-p2',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Problem 2.9.2 (p. 19)',
+        title: 'Entropy Change (ΔS) Heating 3.5 mol Monatomic Ideal Gas at Constant Pressure',
+        problemText: `Calculate the value of &Delta;S in heating 3.5 moles of a monatomic ideal gas from 50&deg;C to 77&deg;C at constant pressure.`,
+        parts: [
+          {
+            key: 'deltaS',
+            buttonLabel: 'Show ΔS & Why / أظهر إجابة الدلتا S',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', '3.5 moles', 'monatomic', '50°C', '77°C'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;S = +5.83 J K<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Monatomic ideal gas at constant P: C&#772;<sub>P</sub> = (5/2)R = 20.79 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></p>
+              <p class="math-eq">T<sub>1</sub> = 50 + 273.15 = 323.15 K, &nbsp; T<sub>2</sub> = 77 + 273.15 = 350.15 K</p>
+              <p class="math-eq">&Delta;S = nC&#772;<sub>P</sub> ln(T<sub>2</sub>/T<sub>1</sub>) = (3.5 mol)(20.79 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup>) ln(350.15 / 323.15) = <strong>+5.83 J K<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `At constant pressure, dS = nC&#772;<sub>P</sub> dT/T; using C&#772;<sub>P</sub> = (5/2)R for a monatomic ideal gas integrates directly to &Delta;S = nC&#772;<sub>P</sub> ln(T<sub>2</sub>/T<sub>1</sub>).`,
+            whyAr: `تسخين عند ضغط ثابت لغاز أحادي الذرة، فبنستخدم C&#772;<sub>P</sub> = 5/2 R في قانون &Delta;S = nC&#772;<sub>P</sub> ln(T<sub>2</sub>/T<sub>1</sub>).`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-p3',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Problem 2.9.3 (p. 19)',
+        title: 'Reversible vs. Irreversible Constant-Volume Heating (6.0 mol Ideal Gas)',
+        problemText: `A quantity of 6.0 moles of an ideal gas is reversibly heated at constant volume from 17&deg;C to 35&deg;C. Calculate the entropy change. What would be the value of &Delta;S if the heating were carried out irreversibly?`,
+        parts: [
+          {
+            key: 'deltaS',
+            buttonLabel: 'Show ΔS (Reversible & Irreversible) & Why / أظهر إجابة الدلتا S',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', '6.0 moles', '17°C', '35°C', 'irreversibly'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;S<sub>sys</sub> = 0.361 C&#772;<sub>V</sub></span> (e.g., <span class="math-eq">+4.50 J K<sup>&minus;1</sup></span> if monatomic) — <strong>Identical</strong> if irreversible!`,
+            steps: `
+              <p class="math-eq">T<sub>1</sub> = 17 + 273.15 = 290.15 K, &nbsp; T<sub>2</sub> = 35 + 273.15 = 308.15 K</p>
+              <p class="math-eq">&Delta;S<sub>sys</sub> = nC&#772;<sub>V</sub> ln(T<sub>2</sub>/T<sub>1</sub>) = (6.0 mol) C&#772;<sub>V</sub> ln(308.15 / 290.15) = 0.361 C&#772;<sub>V</sub></p>
+              <p class="math-eq">(If monatomic, C&#772;<sub>V</sub> = 12.47 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup> &rArr; &Delta;S<sub>sys</sub> = <strong>+4.50 J K<sup>&minus;1</sup></strong>).</p>
+              <p>If carried out irreversibly between the exact same initial and final states, <strong>&Delta;S<sub>sys</sub> has the exact same value</strong>.</p>
+            `,
+            whyEn: `Entropy S is a state function, so &Delta;S<sub>sys</sub> depends solely on initial and final states (T<sub>1</sub>, V) and (T<sub>2</sub>, V), not whether the heating path was reversible or irreversible.`,
+            whyAr: `لأن الإنتروبي دالة حالة (State function)، فقيمة &Delta;S<sub>sys</sub> بتفضل زي ما هي بالظبط سواء التسخين تم بشكل عكسي (Reversible) أو غير عكسي (Irreversible).`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-p4',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Problem 2.9.4 (p. 19)',
+        title: 'Entropy Change of Chlorine Gas with C̄p(T) = 31.0 + 0.008 T/K',
+        problemText: `The heat capacity of chlorine gas is given by C&#772;<sub>P</sub> = (31.0 + 0.008 T/K) J K<sup>&minus;1</sup> mol<sup>&minus;1</sup>. Calculate the entropy change when 2 moles of gas are heated from 300 K to 400 K at constant pressure.`,
+        parts: [
+          {
+            key: 'deltaS',
+            buttonLabel: 'Show ΔS & Why / أظهر إجابة الدلتا S للكلور',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'chlorine', '31.0', '0.008', '300 K', '400 K'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;S = +19.4 J K<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">&Delta;S = &int;<sub>300</sub><sup>400</sup> <span class="frac"><span>nC&#772;<sub>P</sub>(T)</span><span>T</span></span> dT = 2 &int;<sub>300</sub><sup>400</sup> (<span class="frac"><span>31.0</span><span>T</span></span> + 0.008) dT</p>
+              <p class="math-eq">&Delta;S = 2 [ 31.0 ln(400 / 300) + 0.008(400 &minus; 300) ]</p>
+              <p class="math-eq">&Delta;S = 2 [ 31.0(0.28768) + 0.80 ] = 2(8.918 + 0.80) = <strong>+19.4 J K<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `Because C&#772;<sub>P</sub> depends on T, we integrate dS = nC&#772;<sub>P</sub>(T) dT / T term by term, yielding both a ln(T<sub>2</sub>/T<sub>1</sub>) term and a linear &Delta;T term.`,
+            whyAr: `عشان C&#772;<sub>P</sub> دالة في T بنقسمها على T ونكامل: الحد الثابت 31.0/T بيدينا ln(T<sub>2</sub>/T<sub>1</sub>)، والحد 0.008T/T بيدينا 0.008&Delta;T.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-p6',
+        section: 'ch2-second-law',
+        badge: 'Ch. 2 • Problem 2.9.6 (p. 19)',
+        title: 'N₂(g) + O₂(g) → 2 NO(g) at 298 K — Why Is the Result Reassuring to Earth’s Inhabitants?',
+        problemText: `Consider the reaction N<sub>2</sub>(g) + O<sub>2</sub>(g) &rarr; 2 NO(g). Calculate the values of &Delta;<sub>r</sub>S&deg; for the reaction mixture, surroundings, and the universe at 298 K. Why is your result reassuring to Earth's inhabitants?`,
+        parts: [
+          {
+            key: 'deltaS-earth',
+            buttonLabel: 'Show ΔS_sys, ΔS_surr, ΔS_univ & Why / أظهر إجابة الدلتا S والسبب',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'Earth', 'N2', 'O2', 'NO', 'reassuring'],
+            answer: `<span class="math-eq font-bold text-emerald-700 dark:text-emerald-300">&Delta;<sub>r</sub>S&deg;<sub>sys</sub> = +24.7 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> &nbsp;|&nbsp; &Delta;S&deg;<sub>surr</sub> = &minus;605.7 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> &nbsp;|&nbsp; &Delta;S&deg;<sub>univ</sub> = &minus;581.0 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">1) System: &Delta;<sub>r</sub>S&deg;<sub>sys</sub> = 2(210.6) &minus; (191.5 + 205.0) = <strong>+24.7 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq">2) Surroundings: Since &Delta;<sub>r</sub>H&deg; = 2(&Delta;<sub>f</sub>H&deg;[NO]) = 2(+90.25) = +180.5 kJ mol<sup>&minus;1</sup> (endothermic):</p>
+              <p class="math-eq">&Delta;S&deg;<sub>surr</sub> = &minus;&Delta;<sub>r</sub>H&deg;/T = &minus;180,500 J mol<sup>&minus;1</sup> / 298 K = <strong>&minus;605.7 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq">3) Universe: &Delta;S&deg;<sub>univ</sub> = +24.7 &minus; 605.7 = <strong>&minus;581.0 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup> &lt; 0</strong></p>
+            `,
+            whyEn: `Because &Delta;S&deg;<sub>univ</sub> is strongly negative (&minus;581 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup>) at 298 K, the reaction is non-spontaneous. This is reassuring because N<sub>2</sub> and O<sub>2</sub> in Earth's atmosphere do not spontaneously react to form toxic nitric oxide (NO) smog.`,
+            whyAr: `لأن &Delta;S&deg;<sub>univ</sub> سالبة جداً (&minus;581)، التفاعل غير تلقائي عند درجة حرارة الجو؛ وده مطمئن لينا كسكان الأرض لأن النيتروجين والأكسجين في الهوا مش بيتفاعلوا لوحدهم ويكونوا غاز NO السام.`
+          }
+        ]
+      },
+
+      // =========================================================================
+      // SECTION 3: CHAPTER 2 — THIRD LAW OF THERMODYNAMICS
+      // =========================================================================
+      {
+        id: 'ch2-ex5-third-law',
+        section: 'ch2-third-law',
+        badge: 'Ch. 2 • Worked Example 5 — Third Law (p. 17)',
+        title: 'Standard Molar Entropy Changes (ΔrS°) Using Absolute Entropies S° at 298 K',
+        problemText: `Calculate the value of the standard molar entropy changes for the following reactions at 298 K using absolute third-law entropies S&#772;&deg; (Appendix B):<br/>
+        (a) CaCO<sub>3</sub>(s) &rarr; CaO(s) + CO<sub>2</sub>(g)<br/>
+        (b) 2 H<sub>2</sub>(g) + O<sub>2</sub>(g) &rarr; 2 H<sub>2</sub>O(l)<br/>
+        (c) N<sub>2</sub>(g) + O<sub>2</sub>(g) &rarr; 2 NO(g)`,
+        parts: [
+          {
+            key: 'deltaS-reactions',
+            buttonLabel: 'Show ΔrS° (a, b, c) & Why / أظهر إجابة الدلتا S القياسية',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'CaCO3', 'CaO', 'CO2', 'H2O', 'NO', 'third law'],
+            answer: `<span class="math-eq font-bold text-purple-700 dark:text-purple-300">(a) +160.5 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> &nbsp;|&nbsp; (b) &minus;326.4 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup> &nbsp;|&nbsp; (c) +24.7 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup></span>`,
+            steps: `
+              <p class="math-eq">Using the Third Law standard molar entropies: &Delta;<sub>r</sub>S&deg; = &Sigma;&nu;<sub>p</sub>S&#772;&deg;(products) &minus; &Sigma;&nu;<sub>r</sub>S&#772;&deg;(reactants)</p>
+              <p class="math-eq"><strong>(a)</strong> &Delta;<sub>r</sub>S&deg; = [S&#772;&deg;(CaO) + S&#772;&deg;(CO<sub>2</sub>)] &minus; S&#772;&deg;(CaCO<sub>3</sub>) = (39.8 + 213.6) &minus; 92.9 = <strong>+160.5 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq"><strong>(b)</strong> &Delta;<sub>r</sub>S&deg; = 2 S&#772;&deg;(H<sub>2</sub>O) &minus; [2 S&#772;&deg;(H<sub>2</sub>) + S&#772;&deg;(O<sub>2</sub>)] = 2(69.9) &minus; [2(130.6) + 205.0] = <strong>&minus;326.4 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+              <p class="math-eq"><strong>(c)</strong> &Delta;<sub>r</sub>S&deg; = 2 S&#772;&deg;(NO) &minus; [S&#772;&deg;(N<sub>2</sub>) + S&#772;&deg;(O<sub>2</sub>)] = 2(210.6) &minus; (191.5 + 205.0) = <strong>+24.7 J&middot;K<sup>&minus;1</sup>&middot;mol<sup>&minus;1</sup></strong></p>
+            `,
+            whyEn: `The Third Law of Thermodynamics establishes S = 0 for a perfect crystal at 0 K, enabling absolute standard entropies S&#772;&deg; to be tabulated (even for pure elements, unlike &Delta;<sub>f</sub>H&deg;). Thus &Delta;<sub>r</sub>S&deg; = &Sigma;S&#772;&deg;(products) &minus; &Sigma;S&#772;&deg;(reactants).`,
+            whyAr: `بفضل القانون التالت (Third Law) قدرنا نحدد قيم مطلقة للإنتروبي القياسية S&#772;&deg; في الجداول (وحتى العناصر النقية ليها قيمة S&#772;&deg; مش بصفر)، وبنحسب &Delta;<sub>r</sub>S&deg; = نواتج ناقص متفاعلات.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-p5-third-law',
+        section: 'ch2-third-law',
+        badge: 'Ch. 2 • Problem 2.9.5 (p. 19)',
+        title: 'Predicting the Sign of ΔS for Four Reactions at 298 K',
+        problemText: `Predict whether the entropy change is positive or negative for each of the following reactions at 298 K:<br/>
+        (a) 4 Fe(s) + 3 O<sub>2</sub>(g) &rarr; 2 Fe<sub>2</sub>O<sub>3</sub>(s)<br/>
+        (b) O(g) + O(g) &rarr; O<sub>2</sub>(g)<br/>
+        (c) NH<sub>4</sub>Cl(s) &rarr; NH<sub>3</sub>(g) + HCl(g)<br/>
+        (d) H<sub>2</sub>(g) + Cl<sub>2</sub>(g) &rarr; 2 HCl(g) &nbsp;(printed as I<sub>2</sub>(g) + Cl<sub>2</sub>(g) &rarr; 2 HCl(g))`,
+        parts: [
+          {
+            key: 'deltaS-predict',
+            buttonLabel: 'Show Sign of ΔS (a–d) & Why / أظهر إجابة إشارة الدلتا S',
+            keywords: ['delta S', 'ΔS', 'الدلتا S', 'Fe', 'NH4Cl', 'predict', 'positive', 'negative'],
+            answer: `<span class="math-eq font-bold text-purple-700 dark:text-purple-300">(a) Negative (&Delta;S &lt; 0) &nbsp;|&nbsp; (b) Negative (&Delta;S &lt; 0) &nbsp;|&nbsp; (c) Positive (&Delta;S &gt; 0) &nbsp;|&nbsp; (d) Nearly Zero (&Delta;n<sub>g</sub> = 0)</span>`,
+            steps: `
+              <p><strong>(a) Negative (&Delta;S &lt; 0):</strong> 3 moles of gas O<sub>2</sub>(g) are consumed to form a solid (&Delta;n<sub>g</sub> = &minus;3).</p>
+              <p><strong>(b) Negative (&Delta;S &lt; 0):</strong> 2 moles of gaseous atoms combine into 1 mole of diatomic gas (&Delta;n<sub>g</sub> = &minus;1).</p>
+              <p><strong>(c) Positive (&Delta;S &gt; 0):</strong> 1 mole of crystalline solid decomposes into 2 moles of gas (&Delta;n<sub>g</sub> = +2).</p>
+              <p><strong>(d) Very small / nearly zero:</strong> 2 moles of gas form 2 moles of gas (&Delta;n<sub>g</sub> = 0), so translational entropy barely changes.</p>
+            `,
+            whyEn: `Gases possess much higher molar third-law entropies S&#772;&deg; than liquids or solids due to translational freedom. Hence the sign of &Delta;<sub>r</sub>S&deg; is governed primarily by &Delta;n<sub>g</sub> = n<sub>gas,prod</sub> &minus; n<sub>gas,react</sub>.`,
+            whyAr: `الغازات إنتروبيتها عالية جداً مقارنة بالصلب والسائل، فبنبص على تغير مولات الغاز &Delta;n<sub>g</sub>: لو الغازات قلت يبقى &Delta;S سالبة، لو زادت يبقى &Delta;S موجبة، ولو متساوية يبقى التغير قريب من الصفر.`
+          }
+        ]
+      },
+
+      {
+        id: 'ch2-third-law-statement',
+        section: 'ch2-third-law',
+        badge: 'Ch. 2 • Third Law Principle',
+        title: 'Third Law Statement, Perfect Crystals at 0 K, and Absolute Entropies S°',
+        problemText: `State the Third Law of Thermodynamics and explain how it allows calculation of absolute standard molar entropies S&#772;&deg;(298.15 K) from heat capacity and phase-transition data.`,
+        parts: [
+          {
+            key: 'third-law-proof',
+            buttonLabel: 'Show Third Law & Derivation & Why / أظهر إجابة القانون الثالث',
+            keywords: ['third law', 'ثيرد لو', '0 K', 'delta S', 'ΔS', 'الدلتا S', 'Boltzmann'],
+            answer: `<span class="math-eq font-bold text-purple-700 dark:text-purple-300">S = 0 at T = 0 K</span> for any pure, perfectly crystalline substance.`,
+            steps: `
+              <p class="math-eq">By Boltzmann's statistical formula, a perfect crystal at 0 K has only a single microstate (&Omega; = 1): S = k<sub>B</sub> ln(&Omega;) = k<sub>B</sub> ln(1) = <strong>0</strong>.</p>
+              <p class="math-eq">Integrating from 0 K to 298.15 K gives the absolute third-law entropy:</p>
+              <p class="math-eq">S&#772;&deg;(298.15 K) = 0 + &int;<sub>0</sub><sup>T<sub>f</sub></sup> (C&#772;<sub>P,s</sub>/T) dT + <span class="frac"><span>&Delta;<sub>fus</sub>H&#772;</span><span>T<sub>f</sub></span></span> + &int;<sub>T<sub>f</sub></sub><sup>T<sub>b</sub></sup> (C&#772;<sub>P,l</sub>/T) dT + <span class="frac"><span>&Delta;<sub>vap</sub>H&#772;</span><span>T<sub>b</sub></span></span> + &int;<sub>T<sub>b</sub></sub><sup>298.15</sup> (C&#772;<sub>P,g</sub>/T) dT</p>
+            `,
+            whyEn: `Unlike U and H (which only have relative changes), the Third Law defines an absolute zero baseline at 0 K, allowing experimental calorimetric integration to yield absolute entropies S&#772;&deg;.`,
+            whyAr: `القانون التالت بيدينا نقطة الصفر المطلقة للإنتروبي عند 0 K للبلورة المثالية، ومنها نقدر نكامل السعات الحرارية وحرارات الانصهار والتبخر لحد 298 K عشان نطلع قيم S&#772;&deg; المطلقة اللي في الجداول.`
+          }
+        ]
+      }
+    ];
+
+    // Section definitions with the exact requested labels
+    const SECTIONS_CONFIG = [
+      {
+        id: 'ch1-first-law',
+        title: 'Chapter 1 — First Law of Thermodynamics',
+        arBadge: 'شابتر 1 فيرست لو',
+        footerLabel: 'Chapter 1 — First Law of Thermodynamics (شابتر 1 فيرست لو)',
+        subtitle: 'Work (w), Internal Energy (ΔU), Enthalpy (ΔH), Heat Capacities, Calorimetry, Hess’s Law & Problems 1.7',
+        accentClass: 'from-indigo-600 to-blue-600',
+        borderClass: 'border-indigo-200 dark:border-indigo-900/60'
+      },
+      {
+        id: 'ch2-second-law',
+        title: 'Chapter 2 — Second Law of Thermodynamics',
+        arBadge: 'شابتر 2 سكند لو',
+        footerLabel: 'Chapter 2 — Second Law of Thermodynamics (شابتر 2 سكند لو)',
+        subtitle: 'Carnot Efficiency (η), System/Surroundings/Universe Entropy (ΔS_sys, ΔS_surr, ΔS_univ), Phase Changes & Problems 2.9',
+        accentClass: 'from-emerald-600 to-teal-600',
+        borderClass: 'border-emerald-200 dark:border-emerald-900/60'
+      },
+      {
+        id: 'ch2-third-law',
+        title: 'Chapter 2 — Third Law of Thermodynamics',
+        arBadge: 'شابتر 2 ثيرد لو',
+        footerLabel: 'Chapter 2 — Third Law of Thermodynamics (شابتر 2 ثيرد لو)',
+        subtitle: 'Absolute Zero Entropy (S = 0 at 0 K), Standard Molar Reaction Entropies (ΔrS°), and Entropy Sign Predictions',
+        accentClass: 'from-purple-600 to-fuchsia-600',
+        borderClass: 'border-purple-200 dark:border-purple-900/60'
+      }
+    ];
+
+    const revealedState = new Set();
+    let activeFilter = 'all';
+
+    // Theme management
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      try {
+        localStorage.setItem('thermo_en_ar_dark', isDark ? '1' : '0');
+      } catch (e) {}
+    }
+
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    let savedTheme = null;
+    try {
+      savedTheme = localStorage.getItem('thermo_en_ar_dark');
+    } catch (e) {}
+    applyTheme(savedTheme !== null ? savedTheme === '1' : prefersDark);
+
+    themeToggleBtn.addEventListener('click', () => {
+      applyTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    function renderAll() {
+      const container = document.getElementById('sectionsContainer');
+      const query = document.getElementById('commandInput').value.trim().toLowerCase();
+
+      container.innerHTML = '';
+
+      SECTIONS_CONFIG.forEach((sec) => {
+        if (activeFilter !== 'all' && activeFilter !== sec.id) return;
+
+        const secQuestions = STUDY_DATA.filter((q) => {
+          if (q.section !== sec.id) return false;
+          if (!query) return true;
+          const cleanQuery = query
+            .replace(/^(show|reveal|أظهر\s+إجابة|أظهر\s+اجابة|أظهر)\s*/i, '')
+            .trim();
+          const haystack = [
+            q.title,
+            q.problemText,
+            q.badge,
+            sec.title,
+            sec.arBadge,
+            ...q.parts.flatMap((p) => [p.buttonLabel, ...(p.keywords || []), p.answer, p.steps, p.whyEn, p.whyAr])
+          ].join(' ').toLowerCase();
+
+          return haystack.includes(query) || (cleanQuery && haystack.includes(cleanQuery));
+        });
+
+        if (secQuestions.length === 0) return;
+
+        const sectionEl = document.createElement('section');
+        sectionEl.className = 'space-y-5';
+
+        sectionEl.innerHTML = `
+          <!-- Section Header -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border ${sec.borderClass} p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold text-white bg-gradient-to-r ${sec.accentClass}">
+                    ${sec.title}
+                  </span>
+                  <span class="ar-inline inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    ${sec.arBadge}
+                  </span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${sec.title}</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">${sec.subtitle}</p>
+              </div>
+              <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                ${secQuestions.length} Problems
+              </span>
+            </div>
+          </div>
+
+          <!-- Problem Cards Grid -->
+          <div class="grid grid-cols-1 gap-5" id="grid-${sec.id}"></div>
+
+          <!-- Requested Section Footer Label -->
+          <div class="text-center py-2.5">
+            <span class="inline-block px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-slate-200/80 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300/70 dark:border-slate-700 shadow-xs">
+              ${sec.footerLabel}
+            </span>
+          </div>
+        `;
+
+        container.appendChild(sectionEl);
+        const gridEl = sectionEl.querySelector(`#grid-${sec.id}`);
+
+        secQuestions.forEach((q) => {
+          const card = document.createElement('article');
+          card.id = `card-${q.id}`;
+          card.className = 'bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4';
+
+          const buttonsHtml = q.parts.map((part) => {
+            const stateKey = `${q.id}__${part.key}`;
+            const isOpen = revealedState.has(stateKey);
+            return `
+              <button type="button"
+                data-qid="${q.id}"
+                data-pkey="${part.key}"
+                class="reveal-part-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer border ${
+                  isOpen
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                    : 'bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800'
+                }">
+                ${isOpen ? 'Hide: ' + part.buttonLabel.replace(/^Show\s+/i, '') : part.buttonLabel}
+              </button>
+            `;
+          }).join('');
+
+          const panelsHtml = q.parts.map((part) => {
+            const stateKey = `${q.id}__${part.key}`;
+            const isOpen = revealedState.has(stateKey);
+            if (!isOpen) return '';
+            return `
+              <div class="mt-3 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-indigo-200 dark:border-indigo-900 p-4 sm:p-5 space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+                  <span class="text-xs sm:text-sm font-extrabold text-indigo-700 dark:text-indigo-400">
+                    ${part.buttonLabel.replace(/^Show\s+/i, '')}
+                  </span>
+                  <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">
+                    Revealed
+                  </span>
+                </div>
+
+                <div>
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">
+                    1) Final Answer
+                  </h4>
+                  <div class="text-sm sm:text-base text-slate-900 dark:text-white leading-relaxed">
+                    ${part.answer}
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1">
+                    2) Step-by-Step Solution
+                  </h4>
+                  <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1.5 leading-relaxed">
+                    ${part.steps}
+                  </div>
+                </div>
+
+                <div class="rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 p-3.5 space-y-2">
+                  <h4 class="text-xs font-extrabold text-amber-800 dark:text-amber-300">
+                    3) Why This Law &amp; Proof / <span class="ar-inline">ليه اتحلت كده؟</span>
+                  </h4>
+                  <p class="text-xs sm:text-sm text-amber-950 dark:text-amber-100 leading-relaxed">
+                    ${part.whyEn}
+                  </p>
+                  <p class="ar-note text-xs sm:text-sm text-amber-900 dark:text-amber-200/90 pt-1.5 border-t border-amber-200/60 dark:border-amber-800/40 leading-relaxed">
+                    💡 <strong>ملخص سريع:</strong> ${part.whyAr}
+                  </p>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                ${q.badge}
+              </span>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                ${sec.title} • <span class="ar-inline">${sec.arBadge}</span>
+              </span>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+              ${q.title}
+            </h3>
+
+            <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              ${q.problemText}
+            </p>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${buttonsHtml}
+            </div>
+
+            <div class="panels-wrapper">
+              ${panelsHtml}
+            </div>
+          `;
+
+          gridEl.appendChild(card);
+        });
+      });
+
+      if (container.innerHTML.trim() === '') {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 text-center space-y-2">
+            <p class="text-base font-bold text-slate-700 dark:text-slate-300">No matching problems found.</p>
+            <p class="text-xs text-slate-500">Click Reset or select another section filter.</p>
+          </div>
+        `;
+      }
+
+      document.querySelectorAll('.reveal-part-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const qid = btn.getAttribute('data-qid');
+          const pkey = btn.getAttribute('data-pkey');
+          const key = `${qid}__${pkey}`;
+          if (revealedState.has(key)) {
+            revealedState.delete(key);
+          } else {
+            revealedState.add(key);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    // Smart command handler supporting both English and Egyptian Arabic phrases
+    function executeCommand(rawCmd) {
+      const cmd = rawCmd.trim();
+      const feedbackEl = document.getElementById('commandFeedback');
+
+      if (!cmd) {
+        feedbackEl.classList.add('hidden');
+        renderAll();
+        return;
+      }
+
+      const lower = cmd.toLowerCase();
+
+      if (lower.includes('hide all') || lower.includes('إخفاء الكل')) {
+        revealedState.clear();
+        renderAll();
+        feedbackEl.classList.remove('hidden');
+        feedbackEl.textContent = 'All answers have been hidden.';
+        return;
+      }
+
+      if (lower.includes('show all') || lower.includes('إظهار الكل')) {
+        STUDY_DATA.forEach((q) => q.parts.forEach((p) => revealedState.add(`${q.id}__${p.key}`)));
+        renderAll();
+        feedbackEl.classList.remove('hidden');
+        feedbackEl.textContent = 'All answers across all sections have been revealed.';
+        return;
+      }
+
+      const isWorkCmd = lower.includes('work') || lower.includes('ورك');
+      const isDeltaHCmd = lower.includes('δh') || lower.includes('delta h') || lower.includes('دلتا h') || lower.includes('enthalpy');
+      const isDeltaUCmd = lower.includes('δu') || lower.includes('delta u') || lower.includes('دلتا u') || lower.includes('internal energy');
+      const isDeltaSCmd = lower.includes('δs') || lower.includes('delta s') || lower.includes('دلتا s') || lower.includes('entropy') || lower.includes('إنتروبي');
+
+      const cleanTarget = lower
+        .replace(/^(show|reveal|أظهر\s+إجابة|أظهر\s+اجابة|أظهر)\s*/i, '')
+        .trim();
+
+      let matchedCount = 0;
+      let firstCardId = null;
+
+      STUDY_DATA.forEach((q) => {
+        q.parts.forEach((p) => {
+          const partHaystack = [
+            p.buttonLabel.toLowerCase(),
+            ...(p.keywords || []).map((k) => k.toLowerCase()),
+            q.title.toLowerCase(),
+            q.problemText.toLowerCase()
+          ].join(' ');
+
+          const matches =
+            (isWorkCmd && (p.key.includes('work') || partHaystack.includes('work') || partHaystack.includes('ورك'))) ||
+            (isDeltaHCmd && (p.key.includes('deltaH') || partHaystack.includes('delta h') || partHaystack.includes('δh') || partHaystack.includes('دلتا h'))) ||
+            (isDeltaUCmd && (p.key.includes('deltaU') || partHaystack.includes('delta u') || partHaystack.includes('δu') || partHaystack.includes('دلتا u'))) ||
+            (isDeltaSCmd && (p.key.includes('deltaS') || partHaystack.includes('delta s') || partHaystack.includes('δs') || partHaystack.includes('دلتا s'))) ||
+            (cleanTarget && partHaystack.includes(cleanTarget));
+
+          if (matches) {
+            revealedState.add(`${q.id}__${p.key}`);
+            matchedCount++;
+            if (!firstCardId) firstCardId = `card-${q.id}`;
+          }
+        });
+      });
+
+      renderAll();
+
+      feedbackEl.classList.remove('hidden');
+      if (matchedCount > 0) {
+        feedbackEl.innerHTML = `Revealed <strong>${matchedCount}</strong> matching solution(s) for "<strong>${cmd}</strong>" with step-by-step derivation &amp; <span class="ar-inline font-bold">ليه اتحلت كده</span>.`;
+        if (firstCardId) {
+          const targetEl = document.getElementById(firstCardId);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetEl.classList.add('highlight-pulse');
+            setTimeout(() => targetEl.classList.remove('highlight-pulse'), 3000);
+          }
+        }
+      } else {
+        feedbackEl.textContent = `Filtered problems by "${cmd}" — click the reveal button inside any card to view its answer and proof.`;
+      }
+    }
+
+    document.getElementById('runCommandBtn').addEventListener('click', () => {
+      executeCommand(document.getElementById('commandInput').value);
+    });
+
+    document.getElementById('commandInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        executeCommand(e.target.value);
+      } else {
+        renderAll();
+      }
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('commandInput').value = '';
+      document.getElementById('commandFeedback').classList.add('hidden');
+      renderAll();
+    });
+
+    document.querySelectorAll('.quick-cmd-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cmdText = btn.getAttribute('data-quick-cmd');
+        document.getElementById('commandInput').value = cmdText;
+        executeCommand(cmdText);
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer';
+        });
+        btn.className = 'filter-btn active-filter px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition cursor-pointer';
+        renderAll();
+      });
+    });
+
+    document.getElementById('revealAllBtn').addEventListener('click', () => {
+      STUDY_DATA.forEach((q) => q.parts.forEach((p) => revealedState.add(`${q.id}__${p.key}`)));
+      renderAll();
+    });
+
+    document.getElementById('hideAllBtn').addEventListener('click', () => {
+      revealedState.clear();
+      renderAll();
+    });
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
